@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHIEF Editor</title>
+    <link rel="stylesheet" href="./styles.css?v=2026-04-26-reset-c" />
+    <style>
+      body {
+        padding: 24px;
+      }
+
+      .admin-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+      }
+
+      .admin-panel {
+        border-radius: 24px;
+        padding: 20px;
+      }
+
+      .admin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .editor-sections {
+        display: grid;
+        gap: 18px;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .field-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .field input,
+      .field textarea,
+      .field select {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.82);
+        color: #5c456c;
+        padding: 12px 14px;
+        font: inherit;
+      }
+
+      .field textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      .admin-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .admin-note,
+      .helper {
+        color: var(--text-dim);
+        margin: 0;
+      }
+
+      .card-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .sub-card {
+        border-radius: 18px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .sub-card h3 {
+        margin: 0 0 12px;
+      }
+
+      details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      #jsonEditor {
+        min-height: 420px;
+      }
+
+      @media (max-width: 900px) {
+        .admin-grid,
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <section class="glass-shell admin-panel">
+        <p class="micro-label">CHIEF Editor</p>
+        <h2 style="margin: 6px 0 10px;">Easy Dashboard Editor</h2>
+        <p class="admin-note">
+          Use these normal fields to update the dashboard. You do not need to touch code or JSON unless you want the advanced view.
+        </p>
+        <div class="admin-actions" style="margin-top: 14px;">
+          <button id="saveContent" class="icon-pill">Save Changes</button>
+          <button id="resetContent" class="outline-pill">Reset to Default</button>
+          <button id="exportContent" class="outline-pill">Export JSON</button>
+          <a class="pill-button" href="./index.html" style="text-decoration: none; display: inline-flex; align-items: center;">Back to Dashboard</a>
+        </div>
+      </section>
+
+      <div class="admin-grid">
+        <section class="glass-shell admin-panel editor-sections">
+          <div class="sub-card">
+            <p class="micro-label">Main Hero</p>
+            <div class="field-stack">
+              <div class="field">
+                <label for="greeting">Greeting</label>
+                <input id="greeting" type="text" />
+              </div>
+              <div class="field">
+                <label for="headline">Big headline</label>
+                <input id="headline" type="text" />
+              </div>
+              <div class="field">
+                <label for="subheadline">Subheadline</label>
+                <textarea id="subheadline"></textarea>
+              </div>
+              <div class="field">
+                <label for="statusSummary">Status summary</label>
+                <input id="statusSummary" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <p class="micro-label">Quote Card</p>
+            <div class="field-stack">
+              <div class="field">
+                <label for="quoteText">Quote text</label>
+                <textarea id="quoteText"></textarea>
+              </div>
+              <div class="field">
+                <label for="quoteSignature">Quote signature</label>
+                <input id="quoteSignature" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <p class="micro-label">Top Lists</p>
+            <div class="field-stack">
+              <div class="field">
+                <label for="focusToday">Focus today items</label>
+                <textarea id="focusToday"></textarea>
+                <p class="helper">One item per line.</p>
+              </div>
+              <div class="field">
+                <label for="quickActions">Quick action buttons</label>
+                <textarea id="quickActions"></textarea>
+                <p class="helper">One action per line.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <p class="micro-label">Top Ribbon</p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="systemStatus">System status</label>
+                <input id="systemStatus" type="text" />
+              </div>
+              <div class="field">
+                <label for="automationCount">Automation count</label>
+                <input id="automationCount" type="text" />
+              </div>
+              <div class="field">
+                <label for="timeSaved">Time saved</label>
+                <input id="timeSaved" type="text" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-shell admin-panel editor-sections">
+          <div class="sub-card">
+            <p class="micro-label">KPI Cards</p>
+            <div id="kpiCards" class="card-list"></div>
+          </div>
+
+          <div class="sub-card">
+            <p class="micro-label">Performance Rings</p>
+            <div id="performanceCards" class="card-list"></div>
+          </div>
+
+          <div class="sub-card">
+            <details>
+              <summary>Advanced JSON Editor</summary>
+              <div class="field" style="margin-top: 12px;">
+                <label for="jsonEditor">Raw JSON</label>
+                <textarea id="jsonEditor"></textarea>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="./content/chief-content.js"></script>
+    <script type="module">
+      const STORAGE_KEY = "chief-content-overrides";
+      const base = window.chiefContent;
+
+      const formNodes = {
+        greeting: document.getElementById("greeting"),
+        headline: document.getElementById("headline"),
+        subheadline: document.getElementById("subheadline"),
+        statusSummary: document.getElementById("statusSummary"),
+        quoteText: document.getElementById("quoteText"),
+        quoteSignature: document.getElementById("quoteSignature"),
+        focusToday: document.getElementById("focusToday"),
+        quickActions: document.getElementById("quickActions"),
+        systemStatus: document.getElementById("systemStatus"),
+        automationCount: document.getElementById("automationCount"),
+        timeSaved: document.getElementById("timeSaved"),
+        jsonEditor: document.getElementById("jsonEditor"),
+        kpiCards: document.getElementById("kpiCards"),
+        performanceCards: document.getElementById("performanceCards")
+      };
+
+      function loadContent() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? mergeDeep(structuredClone(base), JSON.parse(saved)) : structuredClone(base);
+        } catch {
+          return structuredClone(base);
+        }
+      }
+
+      function render() {
+        const content = loadContent();
+
+        formNodes.greeting.value = content.overview.greeting || "";
+        formNodes.headline.value = content.overview.headline || "";
+        formNodes.subheadline.value = content.overview.subheadline || "";
+        formNodes.statusSummary.value = content.overview.statusSummary || "";
+        formNodes.quoteText.value = content.quote.text || "";
+        formNodes.quoteSignature.value = content.quote.signature || "";
+        formNodes.focusToday.value = (content.overview.focusToday || []).join("\n");
+        formNodes.quickActions.value = (content.quickActions || []).join("\n");
+        formNodes.systemStatus.value = content.heroStats.systemStatus || "";
+        formNodes.automationCount.value = content.heroStats.automationCount || "";
+        formNodes.timeSaved.value = content.heroStats.timeSaved || "";
+
+        renderKpis(content.kpis || []);
+        renderPerformance(content.performance || []);
+        syncJsonEditor();
+      }
+
+      function renderKpis(items) {
+        formNodes.kpiCards.innerHTML = items
+          .map(
+            (item, index) => `
+              <div class="sub-card">
+                <h3>Card ${index + 1}</h3>
+                <div class="field-stack">
+                  <div class="field">
+                    <label>Label</label>
+                    <input data-kpi="${index}" data-key="label" type="text" value="${escapeHtml(item.label || "")}" />
+                  </div>
+                  <div class="field">
+                    <label>Value</label>
+                    <input data-kpi="${index}" data-key="value" type="text" value="${escapeHtml(item.value || "")}" />
+                  </div>
+                  <div class="field">
+                    <label>Trend text</label>
+                    <input data-kpi="${index}" data-key="trend" type="text" value="${escapeHtml(item.trend || "")}" />
+                  </div>
+                  <div class="field">
+                    <label>Color style</label>
+                    <select data-kpi="${index}" data-key="cls">
+                      ${renderOption(item.cls, "revenue")}
+                      ${renderOption(item.cls, "orders")}
+                      ${renderOption(item.cls, "health")}
+                      ${renderOption(item.cls, "tasks")}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function renderPerformance(items) {
+        formNodes.performanceCards.innerHTML = items
+          .map(
+            (item, index) => `
+              <div class="sub-card">
+                <h3>Ring ${index + 1}</h3>
+                <div class="field-stack">
+                  <div class="field">
+                    <label>Label</label>
+                    <input data-performance="${index}" data-key="label" type="text" value="${escapeHtml(item.label || "")}" />
+                  </div>
+                  <div class="field">
+                    <label>Percent</label>
+                    <input data-performance="${index}" data-key="percent" type="number" min="0" max="100" value="${escapeHtml(String(item.percent || 0))}" />
+                  </div>
+                  <div class="field">
+                    <label>Note</label>
+                    <input data-performance="${index}" data-key="note" type="text" value="${escapeHtml(item.note || "")}" />
+                  </div>
+                  <div class="field">
+                    <label>Ring color</label>
+                    <input data-performance="${index}" data-key="color" type="text" value="${escapeHtml(item.color || "")}" />
+                  </div>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function collectFormContent() {
+        const content = structuredClone(base);
+
+        content.overview.greeting = formNodes.greeting.value.trim();
+        content.overview.headline = formNodes.headline.value.trim();
+        content.overview.subheadline = formNodes.subheadline.value.trim();
+        content.overview.statusSummary = formNodes.statusSummary.value.trim();
+        content.quote.text = formNodes.quoteText.value.trim();
+        content.quote.signature = formNodes.quoteSignature.value.trim();
+        content.overview.focusToday = splitLines(formNodes.focusToday.value);
+        content.quickActions = splitLines(formNodes.quickActions.value);
+        content.heroStats.systemStatus = formNodes.systemStatus.value.trim();
+        content.heroStats.automationCount = formNodes.automationCount.value.trim();
+        content.heroStats.timeSaved = formNodes.timeSaved.value.trim();
+
+        document.querySelectorAll("[data-kpi]").forEach((node) => {
+          const index = Number(node.dataset.kpi);
+          const key = node.dataset.key;
+          content.kpis[index][key] = node.value;
+        });
+
+        document.querySelectorAll("[data-performance]").forEach((node) => {
+          const index = Number(node.dataset.performance);
+          const key = node.dataset.key;
+          content.performance[index][key] = key === "percent" ? Number(node.value || 0) : node.value;
+        });
+
+        return content;
+      }
+
+      function syncJsonEditor() {
+        formNodes.jsonEditor.value = JSON.stringify(collectFormContent(), null, 2);
+      }
+
+      function saveFormContent() {
+        const content = collectFormContent();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+        syncJsonEditor();
+        alert("Saved. Refresh the dashboard tab to see your changes.");
+      }
+
+      function resetContent() {
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      }
+
+      function exportContent() {
+        const blob = new Blob([JSON.stringify(collectFormContent(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "chief-content.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function applyJsonEditor() {
+        try {
+          const parsed = JSON.parse(formNodes.jsonEditor.value);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          render();
+          alert("Advanced JSON saved.");
+        } catch (error) {
+          alert("JSON error: " + error.message);
+        }
+      }
+
+      function splitLines(value) {
+        return value
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
+
+      function mergeDeep(target, source) {
+        if (!source || typeof source !== "object") {
+          return target;
+        }
+
+        for (const [key, value] of Object.entries(source)) {
+          if (Array.isArray(value)) {
+            target[key] = value;
+            continue;
+          }
+
+          if (value && typeof value === "object") {
+            target[key] = mergeDeep(target[key] && typeof target[key] === "object" ? target[key] : {}, value);
+            continue;
+          }
+
+          target[key] = value;
+        }
+
+        return target;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function renderOption(selected, value) {
+        return `<option value="${value}" ${selected === value ? "selected" : ""}>${value}</option>`;
+      }
+
+      document.getElementById("saveContent").addEventListener("click", saveFormContent);
+      document.getElementById("resetContent").addEventListener("click", resetContent);
+      document.getElementById("exportContent").addEventListener("click", exportContent);
+      formNodes.jsonEditor.addEventListener("change", applyJsonEditor);
+      document.addEventListener("input", (event) => {
+        if (event.target.id !== "jsonEditor") {
+          syncJsonEditor();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

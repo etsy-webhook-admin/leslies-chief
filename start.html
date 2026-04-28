@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Launch Leslie's CHIEF</title>
+    <link rel="stylesheet" href="./styles.css?v=2026-04-26-reset-c" />
+    <style>
+      body {
+        padding: 24px;
+      }
+
+      .start-shell {
+        max-width: 980px;
+        margin: 0 auto;
+        display: grid;
+        gap: 20px;
+      }
+
+      .start-panel {
+        border-radius: 28px;
+        padding: 24px;
+      }
+
+      .launch-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .launch-card {
+        border-radius: 22px;
+        padding: 22px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        display: grid;
+        gap: 14px;
+      }
+
+      .launch-card h3,
+      .start-panel h2 {
+        margin: 0;
+      }
+
+      .launch-card p,
+      .link-note {
+        margin: 0;
+        color: var(--text-dim);
+      }
+
+      .launch-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .big-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 180px;
+        padding: 14px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+      }
+
+      .big-link.primary {
+        background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,205,231,0.24));
+      }
+
+      .access-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      @media (max-width: 760px) {
+        .launch-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="start-shell">
+      <section class="glass-shell start-panel">
+        <p class="micro-label">Launch Center</p>
+        <h2 style="margin-top: 6px;">Open Leslie's CHIEF the easy way</h2>
+        <p class="link-note">
+          Use the buttons below instead of typing URLs manually. This page works as your simple home base for the dashboard and editor.
+        </p>
+      </section>
+
+      <section class="glass-shell start-panel">
+        <div class="launch-grid">
+          <article class="launch-card">
+            <p class="micro-label">Main App</p>
+            <h3>Open Dashboard</h3>
+            <p>Go to the live command center with approvals, metrics, automations, and agent panels.</p>
+            <div class="launch-actions">
+              <a class="big-link primary" href="./index.html">Open Dashboard</a>
+            </div>
+          </article>
+
+          <article class="launch-card">
+            <p class="micro-label">Edit Mode</p>
+            <h3>Open Editor</h3>
+            <p>Update the headline, quote, KPI cards, quick actions, and other editable content using normal form fields.</p>
+            <div class="launch-actions">
+              <a class="big-link" href="./admin.html">Open Editor</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="glass-shell start-panel">
+        <p class="micro-label">Access Links</p>
+        <div id="accessLinks" class="access-stack"></div>
+      </section>
+    </div>
+
+    <script type="module">
+      const accessLinks = document.getElementById("accessLinks");
+
+      function renderAccessLinks() {
+        const links = [window.location.origin];
+        const saved = localStorage.getItem("chief-local-access-url");
+        if (saved && !links.includes(saved)) {
+          links.push(saved);
+        }
+
+        accessLinks.innerHTML = links
+          .map(
+            (link) => `
+              <a class="access-link" href="${escapeHtml(link)}" target="_blank" rel="noreferrer">
+                <strong>${escapeHtml(link)}</strong>
+                <p class="access-caption">If you are on your phone, open this link there.</p>
+              </a>
+            `
+          )
+          .join("");
+      }
+
+      function persistLocalAccessFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        const localAccess = params.get("localAccess");
+        if (!localAccess) {
+          return;
+        }
+
+        localStorage.setItem("chief-local-access-url", localAccess);
+        const cleanedUrl = `${window.location.origin}${window.location.pathname}${window.location.hash}`;
+        window.history.replaceState({}, "", cleanedUrl);
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      persistLocalAccessFromQuery();
+      renderAccessLinks();
+    </script>
+  </body>
+</html>

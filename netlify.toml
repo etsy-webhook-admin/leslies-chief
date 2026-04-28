@@ -1,0 +1,34 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/snapshot"
+  to = "/.netlify/functions/chief-snapshot"
+  status = 200
+
+[[redirects]]
+  from = "/api/agent-run"
+  to = "/.netlify/functions/agent-run"
+  status = 200
+
+[[redirects]]
+  from = "/api/etsy-review"
+  to = "/.netlify/functions/etsy-review"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/editor"
+  to = "/admin.html"
+  status = 200
+
+[functions]
+  node_bundler = "esbuild"
+
+[functions."agent-heartbeat"]
+  schedule = "@hourly"

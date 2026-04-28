@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "leslies-chief-etsy-scheduler",
+  "main": "./workers/etsy-scheduler.mjs",
+  "compatibility_date": "2026-04-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": {
+    "crons": [
+      "0 15 * * *"
+    ]
+  }
+}

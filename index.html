@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#b48bcf" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Leslie's CHIEF</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="manifest" href="./manifest.webmanifest?v=2026-04-26-reset-c" />
+    <link rel="icon" href="./icons/icon.svg?v=2026-04-26-reset-c" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg?v=2026-04-26-reset-c" />
+    <link rel="stylesheet" href="./styles.css?v=2026-04-26-reset-c" />
+  </head>
+  <body>
+    <div class="scene-glow glow-a"></div>
+    <div class="scene-glow glow-b"></div>
+    <div class="scene-stars"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar glass-shell">
+        <div class="brand-lockup">
+          <p class="brand-script">Leslie's</p>
+          <h1>CHIEF</h1>
+          <p class="brand-caption">AI Command Center</p>
+        </div>
+
+        <nav class="nav-links">
+          <a class="active" href="#overview">Command Center</a>
+          <a href="#approvalHub">Approvals</a>
+          <a href="#agents">Agents</a>
+          <a href="#automations">Automations</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+
+        <section class="sidebar-stack">
+          <div class="sidebar-line">
+            <span class="status-dot"></span>
+            <span id="statusSummary"></span>
+          </div>
+          <div class="sidebar-mini-list" id="todayFocusList"></div>
+        </section>
+
+        <section class="chief-brain-card">
+          <div>
+            <p class="micro-label">CHIEF Brain</p>
+            <strong>AI Co-Pilot</strong>
+            <p class="brain-status"><span class="status-dot"></span>Online</p>
+          </div>
+          <div class="brain-orb"></div>
+          <button class="pill-button">Talk to CHIEF</button>
+        </section>
+      </aside>
+
+      <main class="main-content">
+        <section id="overview" class="hero-section">
+          <div class="hero-topbar topbar-full">
+            <div class="topbar-greeting">
+              <p class="eyebrow" id="heroGreeting"></p>
+            </div>
+            <div class="topbar-actions">
+              <div class="search-pill">
+                <span>Search anything...</span>
+              </div>
+              <button id="refreshButton" class="icon-pill">Refresh</button>
+              <div class="profile-pill">
+                <div class="avatar">L</div>
+                <div>
+                  <strong>Leslie</strong>
+                  <span>Founder Mode</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-ribbon glass-shell full-span">
+            <div class="ribbon-item">
+              <span class="ribbon-label">Pending Approvals</span>
+              <strong id="ribbonStatus"></strong>
+            </div>
+            <div class="ribbon-item">
+              <span class="ribbon-label">Live Agents</span>
+              <strong id="activeAgentCount"></strong>
+            </div>
+            <div class="ribbon-item">
+              <span class="ribbon-label">Automations</span>
+              <strong id="automationCount"></strong>
+            </div>
+            <div class="ribbon-item">
+              <span class="ribbon-label">Immediate Wins</span>
+              <strong id="timeSavedStat"></strong>
+            </div>
+          </div>
+          <div class="connection-line">
+            <span class="connection-badge" id="connectionBadge">Connecting live backend...</span>
+            <span class="connection-note" id="connectionNote">Checking Supabase and automation endpoints.</span>
+          </div>
+
+          <div class="top-ops-grid full-span">
+            <article class="glass-shell top-ops-panel top-ops-main">
+              <div class="section-bar compact">
+                <div>
+                  <p class="micro-label">All Agents</p>
+                  <h3>Live status dashboard</h3>
+                </div>
+              </div>
+              <div class="top-agent-grid" id="topAgentGrid"></div>
+            </article>
+
+            <article class="glass-shell top-ops-panel top-ops-side">
+              <div class="section-bar compact">
+                <div>
+                  <p class="micro-label">Etsy Decisions</p>
+                  <h3>Approval and rejection mockups</h3>
+                </div>
+              </div>
+              <div class="decision-strip" id="decisionStrip"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="approvalHub" class="approval-hub glass-shell">
+          <div class="section-bar">
+            <div>
+              <p class="micro-label">Etsy Approvals Hub</p>
+              <h3>SCOUT -> JUDGE -> BUILDER -> CLOSER -> DESIGN -> FINAL ASSET PACK -> APPROVAL -> PUBLISHER</h3>
+            </div>
+            <div class="section-bar-actions">
+              <span class="soft-pill" id="approvalSummaryBadge"></span>
+              <button id="runEtsyPipelineButton" class="outline-pill">Run EtsyGPT</button>
+              <button id="resetButton" class="outline-pill">Reset</button>
+            </div>
+          </div>
+          <div class="approval-board" id="approvalBoard"></div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <aside class="quick-actions-panel glass-shell">
+            <div class="section-bar compact">
+              <div>
+                <p class="micro-label">Quick Actions</p>
+                <h3>Best next moves</h3>
+              </div>
+            </div>
+            <div class="quick-action-list" id="highlightsGrid"></div>
+          </aside>
+        </section>
+
+        <section class="insight-grid">
+          <article class="overview-panel glass-shell">
+            <div class="section-bar compact">
+              <div>
+                <p class="micro-label">Performance Overview</p>
+                <h3>On track</h3>
+              </div>
+              <span class="soft-pill">This Month</span>
+            </div>
+            <div class="ring-row" id="performanceRings"></div>
+          </article>
+
+          <article id="automations" class="automation-panel glass-shell">
+            <div class="section-bar compact">
+              <div>
+                <p class="micro-label">Active Automations</p>
+                <h3>Running now</h3>
+              </div>
+            </div>
+            <div class="automation-list" id="dailyList"></div>
+          </article>
+
+          <article class="agent-status-panel glass-shell">
+            <div class="section-bar compact">
+              <div>
+                <p class="micro-label">Agent Status</p>
+                <h3>Snapshot grid</h3>
+              </div>
+            </div>
+            <div class="agent-status-grid" id="agentStatusGrid"></div>
+          </article>
+        </section>
+
+        <section class="etsy-board-grid">
+          <article class="glass-shell board-card">
+            <div class="section-bar compact">
+              <div>
+                <p class="micro-label">Top 10 Opportunities</p>
+                <h3>Scout board</h3>
+              </div>
+            </div>
+            <div class="stack-list" id="opportunityList"></div>
+          </article>
+
+          <article class="glass-shell board-card">
+            <div class="section-bar compact">
+              <div>
+                <p class="micro-label">Launch Now</p>
+                <h3>Top 3 products</h3>
+              </div>
+            </div>
+            <div class="top-product-list" id="topProducts"></div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article id="agents" class="glass-shell board-card">
+              <div class="section-bar compact">
+                <div>
+                  <p class="micro-label">AI Roles</p>
+                  <h3>Agent system map</h3>
+                </div>
+                <span class="soft-pill" id="agentRunSummary">No runs queued yet</span>
+              </div>
+            <div class="agent-grid" id="agentGrid"></div>
+          </article>
+
+          <div class="right-rail">
+            <article class="glass-shell board-card">
+              <div class="section-bar compact">
+                <div>
+                  <p class="micro-label">Build Order</p>
+                  <h3>Roadmap</h3>
+                </div>
+              </div>
+              <div class="roadmap-list" id="roadmapList"></div>
+            </article>
+
+            <article class="glass-shell board-card">
+              <div class="section-bar compact">
+                <div>
+                  <p class="micro-label">Phone Access</p>
+                  <h3>Open on your devices</h3>
+                </div>
+              </div>
+              <div class="access-links" id="accessLinks"></div>
+              <a class="access-link admin-link" href="./admin.html">
+                <strong>Open CHIEF Editor</strong>
+                <p class="access-caption">Edit dashboard text and layout content before and after launch.</p>
+              </a>
+              <div class="stack-list muted-stack" id="weeklyList"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-shell hidden" id="previewModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-preview="true"></div>
+      <section class="preview-modal glass-shell">
+        <div class="section-bar compact">
+          <div>
+            <p class="micro-label">Etsy Pipeline Review</p>
+            <h3 id="previewTitle">Listing preview</h3>
+          </div>
+          <button type="button" class="outline-pill" id="closePreviewButton">Close</button>
+        </div>
+          <div class="preview-modal-grid">
+          <div class="preview-visual-panel">
+            <div class="approval-preview preview-modal-art" id="previewArt"></div>
+            <div class="preview-gallery-row" id="previewGallery"></div>
+            <div class="preview-pill-row">
+              <span class="soft-pill" id="previewStatus"></span>
+              <span class="soft-pill" id="previewStage"></span>
+              <span class="soft-pill" id="previewScore"></span>
+            </div>
+            <div class="preview-stack">
+              <div class="preview-section">
+                <h4>SCOUT</h4>
+                <p id="previewScout"></p>
+              </div>
+              <div class="preview-section">
+                <h4>JUDGE</h4>
+                <p id="previewJudge"></p>
+              </div>
+              <div class="preview-section">
+                <h4>BUILDER</h4>
+                <p id="previewBuilder"></p>
+              </div>
+                <div class="preview-section">
+                  <h4>DESIGN</h4>
+                  <p id="previewDesign"></p>
+                </div>
+                <div class="preview-section">
+                  <h4>REVISION PROOF</h4>
+                  <p id="previewRevision"></p>
+                </div>
+                <div class="preview-section">
+                  <h4>FINAL ASSET PACK</h4>
+                  <p id="previewFinalPack"></p>
+                </div>
+            </div>
+          </div>
+          <div class="preview-detail-panel">
+            <div class="preview-section">
+              <h4>APPROVAL REVIEW</h4>
+              <p class="preview-label">SEO Title</p>
+              <p id="previewSeoTitle"></p>
+              <p class="preview-label">Description</p>
+              <p id="previewDescription"></p>
+              <p class="preview-label">Tags</p>
+              <div class="tag-cloud" id="previewTags"></div>
+            </div>
+            <div class="preview-section">
+              <h4>PUBLISHER</h4>
+              <p id="previewPublisher"></p>
+              <div class="asset-list" id="previewAssets"></div>
+            </div>
+            <div class="preview-section">
+              <h4>Listing Multiplier</h4>
+              <div class="variation-list" id="previewVariations"></div>
+            </div>
+            <div class="preview-section">
+              <h4>Review Note</h4>
+              <textarea id="previewNoteInput" class="preview-note-input" placeholder="Add review note or requested changes..."></textarea>
+              <div class="preview-action-bar">
+                <button type="button" class="small-pill" id="previewQueueButton">Open in Queue</button>
+                <button type="button" class="small-pill" data-modal-action="changes">Request Changes</button>
+                <button type="button" class="small-pill primary" data-modal-action="approve">Approve</button>
+                <button type="button" class="small-pill" data-modal-action="publish">Ready to Publish</button>
+                <button type="button" class="small-pill" data-modal-action="reject">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./content/chief-content.js?v=2026-04-26-reset-c"></script>
+    <script type="module" src="./data/chief-data.js?v=2026-04-26-reset-c"></script>
+    <script type="module" src="./app.js?v=2026-04-26-reset-c"></script>
+  </body>
+</html>
