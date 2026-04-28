@@ -1,0 +1,9 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="900" rx="34" fill="#EEE2D4"/>
+  <circle cx="224" cy="172" r="86" fill="#E0C8B8"/>
+  <circle cx="992" cy="730" r="128" fill="#D6BFB0"/>
+  <path d="M454 170C470 208 507 236 564 252H636C693 236 730 208 746 170L842 236L900 380L812 398L780 708H420L388 398L300 380L358 236L454 170Z" fill="#F8F3EC"/>
+  <path d="M504 216C525 239 557 252 600 260C643 252 675 239 696 216" stroke="#E5D4C7" stroke-width="10" stroke-linecap="round"/>
+  <text x="600" y="480" text-anchor="middle" fill="#CF835E" font-family="'Trebuchet MS', sans-serif" font-size="26" font-weight="700" letter-spacing="4">CHAOS</text>
+  <text x="600" y="518" text-anchor="middle" fill="#D4AE66" font-family="'Trebuchet MS', sans-serif" font-size="26" font-weight="700" letter-spacing="4">COORDINATOR</text>
+</svg>

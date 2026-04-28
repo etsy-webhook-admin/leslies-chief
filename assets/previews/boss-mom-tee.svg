@@ -1,0 +1,29 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg2" x1="140" y1="120" x2="1052" y2="786" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8EFE6"/>
+      <stop offset="1" stop-color="#E6D2C2"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="332" y1="188" x2="858" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9F2"/>
+      <stop offset="1" stop-color="#F1E2D2"/>
+    </linearGradient>
+    <filter id="shirtShadow" x="202" y="118" width="796" height="676" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#906B61" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" rx="36" fill="url(#bg2)"/>
+  <circle cx="188" cy="152" r="84" fill="#F4DDCB"/>
+  <circle cx="1010" cy="172" r="68" fill="#F3E5D8"/>
+  <circle cx="1022" cy="732" r="120" fill="#DFC6B9"/>
+  <g filter="url(#shirtShadow)">
+    <path d="M455 160C471 203 509 232 568 247H632C690 233 729 204 745 160L842 224L898 372L818 390L785 698H415L382 390L302 372L358 224L455 160Z" fill="url(#shirt)"/>
+    <path d="M505 203C526 227 557 243 600 251C643 243 674 227 695 203" stroke="#E4CFBE" stroke-width="10" stroke-linecap="round"/>
+    <path d="M382 390L462 354M818 390L738 354" stroke="#E6D3C5" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <rect x="420" y="332" width="360" height="34" rx="17" fill="#E28A59"/>
+  <rect x="420" y="378" width="360" height="34" rx="17" fill="#D6B268"/>
+  <rect x="420" y="424" width="360" height="34" rx="17" fill="#8F9E79"/>
+  <text x="600" y="516" text-anchor="middle" fill="#7A5A50" font-family="'Trebuchet MS', sans-serif" font-size="30" font-weight="700" letter-spacing="3">BOSS MOM</text>
+  <text x="600" y="560" text-anchor="middle" fill="#7A5A50" font-family="'Trebuchet MS', sans-serif" font-size="30" font-weight="700" letter-spacing="3">CHAOS COORDINATOR</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="126" y1="112" x2="1074" y2="798" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6EFE6"/>
+      <stop offset="1" stop-color="#E4D5C7"/>
+    </linearGradient>
+    <filter id="shadow" x="212" y="110" width="772" height="692" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#8C6B58" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" rx="34" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="900" fill="url(#bg)"/>
+  <path d="M0 708C136 662 232 661 360 718C487 774 606 775 751 709C865 657 993 646 1200 694V900H0V708Z" fill="#D6C4B3"/>
+  <g filter="url(#shadow)">
+    <rect x="260" y="154" width="680" height="604" rx="30" fill="#B79068"/>
+    <rect x="292" y="186" width="616" height="540" rx="10" fill="#FBF6EF"/>
+  </g>
+  <text x="600" y="316" text-anchor="middle" fill="#7C7452" font-family="Georgia, serif" font-size="34" font-style="italic">Raising tiny saints</text>
+  <text x="600" y="360" text-anchor="middle" fill="#7C7452" font-family="Georgia, serif" font-size="34" font-style="italic">and drinking cold coffee</text>
+  <text x="600" y="454" text-anchor="middle" fill="#4A4639" font-family="'Trebuchet MS', sans-serif" font-size="20" letter-spacing="2">with humor for the long days</text>
+  <text x="600" y="484" text-anchor="middle" fill="#4A4639" font-family="'Trebuchet MS', sans-serif" font-size="20" letter-spacing="2">and holy moments</text>
+  <rect x="418" y="490" width="364" height="2" fill="#CABBAC"/>
+  <circle cx="212" cy="190" r="76" fill="#EEE3D8"/>
+  <circle cx="964" cy="676" r="112" fill="#DCCABD"/>
+</svg>

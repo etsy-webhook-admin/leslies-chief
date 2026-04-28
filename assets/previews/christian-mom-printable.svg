@@ -1,0 +1,34 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="160" y1="90" x2="1040" y2="810" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7EFE8"/>
+      <stop offset="1" stop-color="#E3D5CA"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="275" y1="138" x2="915" y2="762" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A98563"/>
+      <stop offset="1" stop-color="#7E5B44"/>
+    </linearGradient>
+    <filter id="shadow" x="180" y="80" width="840" height="760" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="28" stdDeviation="28" flood-color="#886D58" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" rx="36" fill="url(#bg)"/>
+  <circle cx="204" cy="178" r="98" fill="#ECE1D9"/>
+  <circle cx="1035" cy="726" r="132" fill="#D9CCBE"/>
+  <path d="M128 712C220 651 319 655 427 719C554 795 661 783 760 709C851 641 942 632 1078 683V900H128V712Z" fill="#C8B7A5"/>
+  <g filter="url(#shadow)">
+    <rect x="252" y="120" width="696" height="648" rx="22" fill="url(#frame)"/>
+    <rect x="288" y="156" width="624" height="576" rx="8" fill="#F7F1EA"/>
+    <rect x="326" y="194" width="548" height="500" rx="4" fill="#F5EFE8"/>
+  </g>
+  <text x="600" y="314" text-anchor="middle" fill="#6F6A4F" font-family="Georgia, serif" font-size="38" font-style="italic">Blessed and just</text>
+  <text x="600" y="366" text-anchor="middle" fill="#6F6A4F" font-family="Georgia, serif" font-size="38" font-style="italic">a little tired</text>
+  <text x="600" y="470" text-anchor="middle" fill="#3F4030" font-family="'Trebuchet MS', sans-serif" font-size="21" letter-spacing="2">for the grace-filled</text>
+  <text x="600" y="500" text-anchor="middle" fill="#3F4030" font-family="'Trebuchet MS', sans-serif" font-size="21" letter-spacing="2">and slightly exhausted</text>
+  <g opacity="0.75">
+    <path d="M394 580C432 540 450 502 458 464C491 530 538 583 601 624C546 622 492 637 439 668C442 635 425 607 394 580Z" fill="#A7A37A"/>
+    <path d="M797 586C835 546 853 508 861 470C894 536 941 589 1004 630C949 628 895 643 842 674C845 641 828 613 797 586Z" fill="#B0AB88"/>
+  </g>
+  <rect x="96" y="104" width="152" height="152" rx="26" fill="#EFE5DC"/>
+  <path d="M172 134C190 165 216 188 250 203C220 208 194 224 172 251C169 221 156 197 130 178C146 169 160 154 172 134Z" fill="#B6AE8E"/>
+</svg>

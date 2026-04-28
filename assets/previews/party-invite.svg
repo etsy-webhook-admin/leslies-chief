@@ -1,0 +1,31 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg3" x1="168" y1="132" x2="1016" y2="784" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EBE8DB"/>
+      <stop offset="1" stop-color="#D5D0BC"/>
+    </linearGradient>
+    <linearGradient id="card" x1="332" y1="152" x2="860" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset="1" stop-color="#F2F0E7"/>
+    </linearGradient>
+    <filter id="cardShadow" x="212" y="98" width="776" height="694" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="30" stdDeviation="26" flood-color="#66755C" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" rx="36" fill="url(#bg3)"/>
+  <circle cx="236" cy="712" r="124" fill="#C6CCB7"/>
+  <circle cx="1008" cy="178" r="102" fill="#E1DECF"/>
+  <g filter="url(#cardShadow)">
+    <rect x="292" y="132" width="604" height="620" rx="28" fill="url(#card)"/>
+    <rect x="332" y="172" width="524" height="540" rx="18" fill="#FAF7EF"/>
+  </g>
+  <text x="594" y="256" text-anchor="middle" fill="#506248" font-family="Georgia, serif" font-size="24" letter-spacing="3">gather, laugh, and stay awhile</text>
+  <text x="594" y="342" text-anchor="middle" fill="#7B8B67" font-family="Georgia, serif" font-size="58" font-style="italic">Garden Glow</text>
+  <text x="594" y="396" text-anchor="middle" fill="#6A755C" font-family="'Trebuchet MS', sans-serif" font-size="22" letter-spacing="5">ADULT CELEBRATION</text>
+  <rect x="416" y="470" width="356" height="126" rx="24" fill="#DDE7D5"/>
+  <rect x="448" y="502" width="292" height="18" rx="9" fill="#879774"/>
+  <rect x="448" y="536" width="212" height="18" rx="9" fill="#B7B592"/>
+  <rect x="448" y="570" width="244" height="18" rx="9" fill="#C3AE8A"/>
+  <path d="M744 520C777 476 816 461 862 476C833 500 817 531 814 570C787 550 764 533 744 520Z" fill="#8BA56D" opacity="0.85"/>
+  <path d="M802 468C824 441 852 429 886 434C864 452 850 476 844 506C827 491 813 479 802 468Z" fill="#A8C28C" opacity="0.85"/>
+</svg>

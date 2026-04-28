@@ -1,0 +1,17 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="136" y1="94" x2="1042" y2="812" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3ECE2"/>
+      <stop offset="1" stop-color="#DDD0C1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" rx="34" fill="url(#bg)"/>
+  <rect x="172" y="148" width="856" height="604" rx="30" fill="#DED0C0"/>
+  <rect x="214" y="186" width="772" height="528" rx="18" fill="#F8F2EA"/>
+  <rect x="250" y="220" width="700" height="460" rx="12" fill="#FAF6F0"/>
+  <text x="600" y="336" text-anchor="middle" fill="#5E5C48" font-family="Georgia, serif" font-size="46" font-style="italic">grace for today</text>
+  <text x="600" y="392" text-anchor="middle" fill="#5E5C48" font-family="Georgia, serif" font-size="46" font-style="italic">and a snack for the road</text>
+  <text x="600" y="514" text-anchor="middle" fill="#837B65" font-family="'Trebuchet MS', sans-serif" font-size="19" letter-spacing="2">because grace and snacks</text>
+  <text x="600" y="542" text-anchor="middle" fill="#837B65" font-family="'Trebuchet MS', sans-serif" font-size="19" letter-spacing="2">solve a surprising amount</text>
+  <path d="M304 586H896" stroke="#CDBEA7" stroke-width="3"/>
+</svg>
