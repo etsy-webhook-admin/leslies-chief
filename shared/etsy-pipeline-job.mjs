@@ -742,9 +742,11 @@ ${options.trigger === MANUAL_TRIGGER ? "\nThis run was manually triggered by Les
 function normalizeListing(listing, index) {
   const id = listing.listingId || `etsy-live-${Date.now()}-${index + 1}`;
   const previewTheme = inferPreviewTheme(listing);
-  const previewGallery = galleryForTheme(previewTheme);
+  const previewGallery = Array.isArray(listing.previewGallery) && listing.previewGallery.length
+    ? listing.previewGallery : listing.previewImage ? [listing.previewImage] : galleryForTheme(previewTheme);
 
   return {
+    ...listing,
     id,
     listingId: id,
     name: listing.name,
@@ -765,6 +767,7 @@ function normalizeListing(listing, index) {
     status: listing.publisherReady ? "ready_to_publish" : "pending",
     comment: listing.comment || "",
     revisionSummary: listing.revisionSummary || "",
+    revisionScope: listing.revisionScope || "",
     badge: listing.badge,
     aiScore: listing.aiScore,
     previewTheme,
@@ -815,16 +818,10 @@ function applyRevisionRequestToListing(listing, safeRequest = "") {
   const revisedFinalAssetPack = dualFormatRequested
     ? `${baseFinalAssetPack} Confirm this change before approval: ${requestText} Final asset pack must include both printable preview slides and Printful notepad mockups so the customer can choose either format.`
     : `${baseFinalAssetPack} Confirm this change before approval: ${requestText}`;
-  const revisedComment = dualFormatRequested
-    ? `Revision ready: ${requestText} Both customer paths are now required in review: printable + Printful notepad.`
-    : `Revision ready: ${requestText}`;
-  const revisedSummary = dualFormatRequested
-    ? `Requested change applied: ${requestText} Added dual-format customer choice: printable download or Printful notepad.`
-    : `Requested change applied: ${requestText}`;
 
   return {
     ...listing,
-    badge: "Revision Ready",
+    badge: "Text revised · artwork unchecked",
     pipelineStage: "design",
     publisherReady: false,
     visualPreview: revisedVisualPreview,
@@ -835,19 +832,15 @@ function applyRevisionRequestToListing(listing, safeRequest = "") {
       `${slugWords(listing.name)} revised version`,
       `${slugWords(listing.name)} customer-requested update`
     ], listing.name),
-    comment: revisedComment,
-    revisionSummary: revisedSummary
+    comment: `Requested revision: ${requestText}`,
+    revisionSummary: "Listing text revised. Artwork has not been regenerated or verified against this request.",
+    revisionScope: "listing_text_only"
   };
 }
 
 async function storePipelineResult(result) {
   const listings = result.listings.map(normalizeListing);
-  const archiveTimestamp = new Date().toISOString();
-
-  await updateRows("etsy_queue", "?status=neq.published&status=neq.archived", {
-    status: "archived",
-    updated_at: archiveTimestamp
-  }).catch(() => []);
+  // New proposals must not archive unresolved work from earlier batches.
 
   for (const listing of listings) {
     const updated = await updateRows("etsy_queue", `?listing_id=eq.${encodeURIComponent(listing.id)}`, {
@@ -1048,16 +1041,8 @@ export async function reviseEtsyListingJob(listing, revisionRequest = "") {
   }
 
   const safeRequest = revisionRequest?.trim() || "Improve the final asset pack and listing clarity before approval.";
-  const fallbackRevision = async () => {
-    const revised = await upsertSingleListing(applyRevisionRequestToListing(listing, safeRequest));
-    return {
-      source: "fallback",
-      listing: revised
-    };
-  };
-
   if (!hasOpenAiKey()) {
-    return fallbackRevision();
+    throw new Error("Revision was not made: the AI service is not configured.");
   }
 
   try {
@@ -1078,57 +1063,10 @@ Return a fully revised listing JSON only.`
     });
 
     const stored = await upsertSingleListing(applyRevisionRequestToListing({
+      ...listing,
       ...revised,
-      listingId: listing.listingId || listing.id,
-      visualPreview: revised.visualPreview || listing.visualPreview || "Updated visual direction.",
-      designReview: revised.designReview || listing.designReview || "Design QA completed another pass.",
-      finalAssetPack: revised.finalAssetPack || listing.finalAssetPack || "Needs final asset prep.",
-      variations: ensureUniqueVariations(revised.variations, revised.name || listing.name)
-    }, safeRequest));
-
-    return {
-      source: "openai",
-      listing: stored
-    };
-export async function reviseEtsyListingJob(listing, revisionRequest = "") {
-  if (!hasSupabaseServerConfig()) {
-    throw new Error("Supabase backend is not configured.");
-  }
-
-  const safeRequest = revisionRequest?.trim() || "Improve the final asset pack and listing clarity before approval.";
-  const fallbackRevision = async (reason = "unknown") => {
-    const revised = await upsertSingleListing(applyRevisionRequestToListing(listing, safeRequest));
-    return {
-      source: "fallback",
-      fallbackReason: reason,
-      listing: revised
-    };
-  };
-
-  if (!hasOpenAiKey()) {
-    console.warn("[etsy-revise] OPENAI_API_KEY missing in runtime env; using fallback.");
-    return fallbackRevision("missing_api_key");
-  }
-
-  try {
-    const revised = await createStructuredResponse({
-      model: "gpt-4o-mini",
-      instructions: revisionInstructions,
-      schemaName: "etsy_listing_revision",
-      schema: singleListingSchema,
-      input: `Revise this Etsy listing based on Leslie's requested changes.
-
-Current listing JSON:
-${JSON.stringify(listing, null, 2)}
-
-Revision request:
-${safeRequest}
-
-Return a fully revised listing JSON only.`
-    });
-
-    const stored = await upsertSingleListing(applyRevisionRequestToListing({
-      ...revised,
+      previewImage: listing.previewImage,
+      previewGallery: listing.previewGallery,
       listingId: listing.listingId || listing.id,
       visualPreview: revised.visualPreview || listing.visualPreview || "Updated visual direction.",
       designReview: revised.designReview || listing.designReview || "Design QA completed another pass.",
@@ -1144,7 +1082,6 @@ Return a fully revised listing JSON only.`
     const reason = error?.code
       ? `${error.code}: ${error.message}`.slice(0, 500)
       : `error: ${error?.message || String(error)}`.slice(0, 500);
-    console.error("[etsy-revise] OpenAI revise failed; falling back.", reason);
-    return fallbackRevision(reason);
+    throw new Error(`Revision was not completed. ${reason}`);
   }
 }

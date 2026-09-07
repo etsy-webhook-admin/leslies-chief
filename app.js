@@ -210,7 +210,7 @@ function renderTopOperations() {
             <h4>${escapeHtml(listing.name)}</h4>
             <p>${escapeHtml(listing.badge || "Listing mockup")}</p>
             <p class="decision-stage">${escapeHtml(formatPipelineStage(listing.pipelineStage))}</p>
-            <p style="margin-top:6px;" class="light-copy">AI Score: ${escapeHtml(listing.aiScore || "90%")}</p>
+            <p style="margin-top:6px;" class="light-copy">AI screening score: ${escapeHtml(listing.aiScore ?? "Not scored")}</p>
             <div style="margin-top:8px;">
               <span class="status-pill ${statusClass}">${escapeHtml(shortStatus)}</span>
             </div>
@@ -612,8 +612,11 @@ async function handleModalApprovalAction(event) {
   await performApprovalAction(action, state.previewListingId, comment);
 }
 
+const pendingReviewIds = new Set();
+
 async function performApprovalAction(action, id, comment = "") {
-  const listing = state.listings.find((item) => item.id === id);
+  const originalListing = state.listings.find((item) => item.id === id);
+  const listing = originalListing ? structuredClone(originalListing) : null;
   if (!listing) {
     return;
   }
@@ -632,12 +635,16 @@ async function performApprovalAction(action, id, comment = "") {
     return;
   }
 
+  if (!["approve", "reject", "changes", "publish", "archive", "comment"].includes(action) || pendingReviewIds.has(id)) return;
+  pendingReviewIds.add(id);
+  const previousLastAgentRun = state.lastAgentRun;
+  const previousFocusLaneKey = state.focusLaneKey;
   listing.comment = comment;
 
   if (action === "approve") {
     listing.status = "approved";
     listing.pipelineStage = "publisher";
-    listing.publisherReady = true;
+    listing.publisherReady = false;
     state.lastAgentRun = `${listing.name} moved to Approved`;
     state.focusLaneKey = "approved";
   }
@@ -680,9 +687,7 @@ async function performApprovalAction(action, id, comment = "") {
     state.lastAgentRun = `${listing.name} note saved`;
   }
 
-  persistState(STORAGE_KEYS.etsyListings, state.listings);
-  renderDashboard();
-
+  // Persist and remove from review only after the server confirms the write.
   try {
     if (action === "changes") {
       const reviseResponse = await fetch("/api/etsy-revise", {
@@ -698,7 +703,7 @@ async function performApprovalAction(action, id, comment = "") {
       });
 
       const revisePayload = await reviseResponse.json().catch(() => ({}));
-      if (!reviseResponse.ok) {
+      if (!reviseResponse.ok || revisePayload.ok !== true || !revisePayload.listing) {
         throw new Error(revisePayload.error || "Etsy revision failed.");
       }
 
@@ -729,7 +734,7 @@ async function performApprovalAction(action, id, comment = "") {
           renderDashboard();
           }
     
-          state.lastAgentRun = `${listing.name} revised and returned for approval with your note`;
+          state.lastAgentRun = `${listing.name}: listing text revised; artwork still needs verification`;
           state.focusLaneKey = "today_batch";
           await hydrateLiveSnapshot();
           advanceReviewFlow(listing.id);
@@ -744,15 +749,22 @@ async function performApprovalAction(action, id, comment = "") {
       },
       body: JSON.stringify({
         listingId: id,
+        ...(originalListing.updatedAt ? { expectedUpdatedAt: originalListing.updatedAt } : {}),
         decision: listing.status,
         comment: listing.comment || "",
         listing
       })
     });
 
-    if (!response.ok) {
-      throw new Error("Live approval sync failed.");
+    const saved = await response.json().catch(() => ({}));
+    if (!response.ok || saved.ok !== true || saved.backendReady !== true) {
+      throw new Error(saved.error || "Live approval sync failed.");
     }
+    state.listings = state.listings.map((item) => item.id === id
+      ? { ...listing, ...(saved.listing || {}) } : item);
+    persistState(STORAGE_KEYS.etsyListings, state.listings);
+    state.backendError = "";
+    renderDashboard();
 
       await hydrateLiveSnapshot();
       if (reviewFlowActions.has(action)) {
@@ -760,9 +772,13 @@ async function performApprovalAction(action, id, comment = "") {
       } else {
         closePreviewModal();
       }
-    } catch (_error) {
-      state.backendError = "Saved on this device, but the live review sync did not finish.";
+    } catch (error) {
+      state.lastAgentRun = previousLastAgentRun;
+      state.focusLaneKey = previousFocusLaneKey;
+      state.backendError = `Review was not confirmed. Your item remains available. ${error.message}`;
       renderConnectionStatus();
+    } finally {
+      pendingReviewIds.delete(id);
     }
   }
 
