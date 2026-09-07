@@ -7,7 +7,9 @@
     "dev": "wrangler pages dev .",
     "deploy": "wrangler pages deploy .",
     "deploy:prod": "wrangler pages deploy . --project-name leslies-chief",
-    "deploy:scheduler": "wrangler deploy --config wrangler.scheduler.jsonc"
+    "deploy:scheduler": "wrangler deploy --config wrangler.scheduler.jsonc",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check-syntax.mjs"
   },
   "dependencies": {
     "@netlify/functions": "^3.1.9"
