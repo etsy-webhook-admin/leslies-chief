@@ -87,3 +87,26 @@ test("prior title prevents repeat",async()=>{
   mock([{...fixture(),final:final()}],audit,[{title:final().title}]);
   assert.equal((await runEtsyPipelineJob()).listings.length,0);
 });
+
+import review from "../netlify/functions/etsy-review.mjs";
+for (const [name,status,decision,change,expected] of [
+  ["valid owner review","pending","approved",()=>{},200],
+  ["revision","pending","approved",p=>delete p.research,409],
+  ["changed product","pending","approved",p=>p.finalAssetPack="rev2",409],
+  ["expired observation","approved","ready_to_publish",p=>p.research.observed="2020-01-01",409],
+  ["missing design check","approved","ready_to_publish",p=>p.research.audit.pass=false,409],
+  ["skip owner approval","pending","ready_to_publish",()=>{},409],
+  ["skip ready","approved","published",()=>{},409],
+  ["request changes","approved","changes_requested",()=>{},200],
+  ["ready after approval","approved","ready_to_publish",()=>{},200]
+]) test("review gate "+name, async()=>{
+  const listingId="etsy-research-example";
+  const payload={finalAssetPack:"rev1",research:{version:"rev1",audit:{...audit},observed:date,reviewed:date}};
+  change(payload);
+  const calls=mock([],null,[{listing_id:listingId,status,payload,updated_at:date}]);
+  const response=await review(new Request("https://test.invalid/api/etsy-review",{
+    method:"POST",body:JSON.stringify({listingId,decision,listing:{research:{audit:{pass:true}}}})}));
+  assert.equal(response.status,expected);
+  assert.equal(calls.length,expected===200?2:1);
+  if(decision==="changes_requested")assert.equal(calls[1].body.payload.research,undefined);
+});
