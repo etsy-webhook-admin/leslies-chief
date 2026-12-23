@@ -914,7 +914,6 @@ async function runEtsyPipeline() {
         generatedAt: payload.generatedAt,
         backendMode: state.backendMode || "supabase",
         etsy: {
-          listings: payload.listings || [],
           opportunities: payload.opportunities || [],
           topProducts: payload.topProducts || [],
           source: payload.source || "",
@@ -1342,6 +1341,7 @@ function buildRevisionOverlayDataUrl(text) {
 }
 
 function getPreviewGallery(listing) {
+  if (listing.research?.version && Array.isArray(listing.previewGallery)) return listing.previewGallery;
   const curatedGallery = getCuratedMockupGallery(listing);
   if (curatedGallery.length) {
     return curatedGallery;
@@ -1704,3 +1704,4 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
+
