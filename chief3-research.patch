@@ -1,0 +1,60 @@
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -892,7 +892,7 @@
+   }, []);
+   // Read the confirmed queue only. A pending optimistic override cannot generate copy.
+   const desk = useMemo(() => snapshot?.backendMode==="supabase" && snapshot.etsy ?
+-    prepDesk([...snapshot.etsy.listings, ...snapshot.etsy.backlogListings],health.queue,Date.now()) : null,
++    attachResearch(prepDesk([...snapshot.etsy.listings, ...snapshot.etsy.backlogListings],health.queue,Date.now()), snapshot) : null,
+     [snapshot,health.queue,attentionMinute]);
+   const model = useMemo(() => {
+     const queues = {};
+@@ -2079,9 +2079,11 @@
+     if (action === "run_pipeline") {
+       try {
+         setBusyAction("pipeline");
+-        await runPipeline();
++        const batch = await runPipeline();
+         await hydrateSnapshot();
+-        setFlashMessage("Curated Etsy pipeline ran successfully.");
++        const reviewed = batch?.source === "Research review" && Array.isArray(batch.listings);
++        setFlashMessage(reviewed ? batch.listings.length + " new items for owner review. See Etsy listing prep for research." :
++          "Research results unavailable. Check the latest Etsy queue.");
+       } catch (error) {
+         setErrorMessage(error.message);
+       } finally {
+@@ -4124,3 +4126,14 @@
+   );
+ }
+ // Chief 3.0 command-center redesign wired 2026-07-14 (src/** authorized by Leslie).
++
++
++function attachResearch(desk, snapshot) {
++  const feed = snapshot?.etsy;
++  if (!desk || desk.saved || snapshot.offlineReplay || feed?.source !== "Research review" ||
++      !Array.isArray(feed.opportunities) || !Array.isArray(feed.topProducts)) return desk;
++  const valid = (list,keys) => list.every(row=>keys.every(k=>typeof row?.[k]==="string"));
++  if (!valid(feed.opportunities,["name","score","reason"]) ||
++      !valid(feed.topProducts,["name","direction","visual"])) return desk;
++  return {...desk, research:{topics:feed.opportunities, ideas:feed.topProducts}};
++}
+--- a/src/components/chief3/EtsyDesk.jsx
++++ b/src/components/chief3/EtsyDesk.jsx
+@@ -38,6 +38,17 @@
+   return <Sheet title="Etsy listing prep" close={close} className="chief-desk">
+     <div className="chief-scroll">
+       <div className="chief-overline">Local suggestions · Nothing sent to Etsy</div>
++      {desk.research && <details>
++        <summary>Last research run · {desk.research.ideas.length} concept drafts</summary>
++        <p>Historical screening results. Recheck demand and costs before acting.</p>
++        {desk.research.topics.map((t,i)=><article key={i}>
++          <strong>{t.name} · {t.score}</strong><p>{t.reason}</p>
++        </article>)}
++        {desk.research.ideas.map((idea,i)=><details key={i}>
++          <summary>{idea.name}</summary><p>{idea.direction}</p>
++          <strong>Marketing experiment</strong><p>{idea.visual}</p>
++        </details>)}
++      </details>}
+       <p>{counts.total} records checked · {counts.variants} grouped into {counts.prep} copy sets</p>
+       {desk.saved && <p className="chief-caution">Showing an older check. Refresh the source before using this copy.</p>}
+       {packet && <>
