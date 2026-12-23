@@ -32,6 +32,25 @@ export default async (req) => {
     // A review records a decision, never a stale browser copy of the product.
     const payload = current.payload && typeof current.payload === "object" && !Array.isArray(current.payload)
       ? { ...current.payload } : {};
+    // Keep the gate even after a revision clears the original research object.
+    if (listingId.startsWith("etsy-research-")) {
+      if (decision === "changes_requested") delete payload.research;
+      if (["approved", "ready_to_publish", "published"].includes(decision)) {
+        const proof = payload.research;
+        const fresh = stamp => {
+          const age = Date.now() - Date.parse(stamp);
+          return age >= 0 && age <= 14 * 86400000;
+        };
+        if (!proof?.version || proof.version !== payload.finalAssetPack ||
+            proof.audit?.pass !== true || !fresh(proof.observed) || !fresh(proof.reviewed)) {
+          return jsonResponse({ error: "Recheck the market, product and gallery for this revision before approval." }, 409);
+        }
+        const prior = {approved:"pending", ready_to_publish:"approved", published:"ready_to_publish"};
+        if (current.status !== decision && current.status !== prior[decision]) {
+          return jsonResponse({ error: "Review the pending item, approve it, then mark it ready before recording publication." }, 409);
+        }
+      }
+    }
     const comment = Object.hasOwn(body, "comment") ? body.comment : (current.comment ?? "");
     payload.status = decision;
     payload.comment = comment;
@@ -48,3 +67,4 @@ export default async (req) => {
     return jsonResponse({ ok: false, error: error.message }, 500);
   }
 };
+
