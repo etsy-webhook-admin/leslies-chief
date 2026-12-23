@@ -77,13 +77,14 @@ test('revision with no AI service does not save a fake completed revision',async
   configured();globalThis.fetch=()=>{throw Error('must not write');};
   await assert.rejects(()=>reviseEtsyListingJob({id:'design-a'},'make art blue'),/not configured/);
 });
-test('new proposal batch does not bulk archive outstanding items',async()=>{
+test('missing evidence records a hold without modifying outstanding items',async()=>{
   configured();let writes=0;
   globalThis.fetch=async(url,init)=>{
     if(init.method==='PATCH') {assert.match(url,/listing_id=eq\./);writes++;return json([{}]);}
     if(init.method==='POST')return json([{}]);return json([]);
   };
-  await runEtsyPipelineJob({trigger:'test'});assert.ok(writes>0);
+  const batch=await runEtsyPipelineJob({trigger:'test'});assert.equal(writes,0);
+  assert.equal(batch.listings.length,0);assert.equal(batch.opportunities[0].score,'Hold');
 });
 
 function browserHarness(fetch) {
@@ -141,3 +142,4 @@ test('AI failure cannot return a fallback revision marked as applied',async()=>{
   globalThis.fetch=async(url)=>{assert.ok(url.includes('api.openai.com'));return json({error:'unavailable'},503);};
   await assert.rejects(()=>reviseEtsyListingJob({id:'design-a'},'Change artwork'),/not completed/);
 });
+
